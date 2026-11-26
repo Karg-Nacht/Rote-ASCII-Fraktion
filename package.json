@@ -1,6 +1,6 @@
 {
   "name": "rote-ascii-fraktion",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A local image-to-text art studio",
   "author": "Rote ASCII Fraktion",
   "private": true,
