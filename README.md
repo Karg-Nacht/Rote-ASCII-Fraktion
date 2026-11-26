@@ -47,9 +47,14 @@ The app keeps up to eight recent projects and their source images in your local 
 | HTML | A self-contained page with the scalable artwork |
 | Markdown | A fenced monospace block |
 | GIF | An animation with the source frame delays and loop count, or a single frame for a still image |
-| JSON | A character matrix for a still image, or one matrix per GIF frame in playback order |
+| JSON | Image metadata followed by a character matrix or the GIF's frame matrices in playback order |
 
-JSON stores one glyph per cell, including spaces. A still image uses `[row][column]`. A GIF uses `[frame][row][column]`, even if it has only one frame. JSON carries the text art only, with no colors or frame timing. The file size limit is 128 MiB.
+JSON begins with `metadata`. `width` and `height` give the source region in pixels after cropping and rotation. `columns` and `rows` give the size of the character grid.
+
+- **Still image** — `rows[row][column]` contains one glyph per cell, including spaces.
+- **GIF** — `frames[frame][row][column]` contains the same grid for every frame, including single-frame GIFs. Use `metadata.frameDurationsMs[frame]` to reproduce the timing. `metadata.fps` gives the average frame rate across the loop for players that require a single rate.
+
+The file size limit is 128 MiB.
 
 **Transparent backdrop** preserves transparency in PNG, SVG, and GIF. The canvas still shows the selected backdrop color behind the art. Choose **Solid background** to include that color in the exported artwork. GIF supports one transparent palette entry and up to 256 colors. TXT, ANSI, and Markdown use the viewing app’s font and line spacing.
 

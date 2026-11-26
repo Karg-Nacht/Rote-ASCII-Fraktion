@@ -1,6 +1,6 @@
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import { convert, dimensions, sampleX, sampleY, type Grid } from './convert'
-import { exportStill, json, render, type Format } from './export'
+import { exportStill, imageMetadata, json, jsonRows, render, type Format } from './export'
 import { measure } from './font'
 import { decode, frameRegion, sampleFrame, type Source } from './media'
 import type { Settings, Transform } from './settings'
@@ -71,22 +71,29 @@ async function gif(job: Job, active: Source, id: number) {
 
 async function gifJson(job: Job, active: Source, id: number) {
   const encoder = new TextEncoder()
-  const prefix = '[\n'
-  const suffix = '\n]\n'
+  const first = await prepare({ ...job, frame: 0 }, active)
+  const metadata = imageMetadata(first.grid, first.region)
+  const frameDurationsMs: number[] = []
+  const suffix = '\n]\n}\n'
   const separator = ',\n'
-  const parts: BlobPart[] = [prefix]
-  let bytes = prefix.length + suffix.length
-  for (let frame = 0; frame < active.count; frame++) {
-    const { grid } = await prepare({ ...job, frame }, active)
-    const encoded = encoder.encode(json(grid))
-    bytes += encoded.byteLength + (frame > 0 ? separator.length : 0)
-    if (bytes > 128 * 1024 * 1024) throw new Error('The JSON exceeds 128 MiB. Try fewer columns.')
-    if (frame > 0) parts.push(separator)
+  const parts: BlobPart[] = []
+  const maxBytes = 128 * 1024 * 1024
+  let bytes = suffix.length
+  for (let index = 0; index < active.count; index++) {
+    const { frame, grid } = index === 0 ? first : await prepare({ ...job, frame: index }, active)
+    frameDurationsMs.push(frame.delay)
+    const encoded = encoder.encode(jsonRows(grid))
+    bytes += encoded.byteLength + (index > 0 ? separator.length : 0)
+    if (bytes > maxBytes) throw new Error('The JSON exceeds 128 MiB. Try fewer columns.')
+    if (index > 0) parts.push(separator)
     parts.push(encoded)
-    scope.postMessage({ type: 'progress', id, current: frame + 1, total: active.count } satisfies Reply)
+    scope.postMessage({ type: 'progress', id, current: index + 1, total: active.count } satisfies Reply)
   }
-  parts.push(suffix)
-  return new Blob(parts, { type: 'application/json' }).arrayBuffer()
+  const duration = frameDurationsMs.reduce((sum, delay) => sum + delay, 0)
+  const fps = active.count * 1000 / duration
+  const prefix = `{\n"metadata": ${JSON.stringify({ ...metadata, fps, frameDurationsMs })},\n"frames": [\n`
+  if (bytes + prefix.length > maxBytes) throw new Error('The JSON exceeds 128 MiB. Try fewer columns.')
+  return new Blob([prefix, ...parts, suffix], { type: 'application/json' }).arrayBuffer()
 }
 
 scope.onmessage = async ({ data }: MessageEvent<Request & { id: number }>) => {
@@ -103,7 +110,12 @@ scope.onmessage = async ({ data }: MessageEvent<Request & { id: number }>) => {
       let result: ArrayBuffer
       if (data.format === 'GIF') result = await gif(data, source, id)
       else if (data.format === 'JSON' && source.isGif) result = await gifJson(data, source, id)
-      else result = await exportStill(data.format, (await prepare(data, source)).grid, data.settings)
+      else {
+        const { grid, region } = await prepare(data, source)
+        result = data.format === 'JSON'
+          ? new TextEncoder().encode(json(grid, region)).buffer
+          : await exportStill(data.format, grid, data.settings)
+      }
       scope.postMessage({ type: 'export', id, data: result } satisfies Reply, [result])
       return
     }

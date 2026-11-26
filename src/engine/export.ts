@@ -20,13 +20,23 @@ export function plain(grid: Grid) {
   return lines.join('\n')
 }
 
-export function json(grid: Grid) {
+type ImageSize = { width: number; height: number }
+
+export function imageMetadata(grid: Grid, region: ImageSize) {
+  return { width: Math.round(region.width), height: Math.round(region.height), columns: grid.columns, rows: grid.rows }
+}
+
+export function jsonRows(grid: Grid) {
   const rows = Array.from({ length: grid.rows }, (_, row) => {
     const start = row * grid.columns
     const glyphs = Array.from({ length: grid.columns }, (_, column) => grid.glyphs[grid.cells[start + column]])
     return JSON.stringify(glyphs)
   })
   return '[\n' + rows.join(',\n') + '\n]'
+}
+
+export function json(grid: Grid, region: ImageSize) {
+  return `{\n"metadata": ${JSON.stringify(imageMetadata(grid, region))},\n"rows": ${jsonRows(grid)}\n}\n`
 }
 
 export function ansi(grid: Grid, settings: Settings) {
@@ -119,8 +129,8 @@ export function render(grid: Grid, settings: Settings, maxSide = 8192, maxPixels
   return canvas
 }
 
-export async function exportStill(format: Exclude<Format, 'GIF'>, grid: Grid, settings: Settings) {
+export async function exportStill(format: Exclude<Format, 'GIF' | 'JSON'>, grid: Grid, settings: Settings) {
   if (format === 'PNG') return (await render(grid, settings).convertToBlob({ type: 'image/png' })).arrayBuffer()
-  const text = { TXT: plain, ANSI: ansi, Markdown: markdown, SVG: svg, HTML: html, JSON: json }[format](grid, settings)
+  const text = { TXT: plain, ANSI: ansi, Markdown: markdown, SVG: svg, HTML: html }[format](grid, settings)
   return new TextEncoder().encode(text).buffer
 }

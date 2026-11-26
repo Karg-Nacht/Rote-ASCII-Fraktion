@@ -104,7 +104,10 @@ describe('text formats', () => {
 
   it('writes JSON rows with spaces and whole glyphs in their original cells', () => {
     const custom = { ...grid, glyphs: [' ', '"', '👩‍💻', 'e\u0301'], cells: Uint16Array.of(0, 2, 1, 3) }
-    expect(JSON.parse(json(custom))).toEqual([[' ', '👩‍💻'], ['"', 'e\u0301']])
+    const exported = JSON.parse(json(custom, { width: 640, height: 360 }))
+    expect(Object.keys(exported)).toEqual(['metadata', 'rows'])
+    expect(exported.metadata).toEqual({ width: 640, height: 360, columns: 2, rows: 2 })
+    expect(exported.rows).toEqual([[' ', '👩‍💻'], ['"', 'e\u0301']])
   })
 
   it('emits True Color runs and resets state at line boundaries', () => {
