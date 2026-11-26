@@ -1,58 +1,65 @@
 # Rote ASCII Fraktion
 
-Десктопный редактор текстового арта для Windows и Linux. Обработка, история, буфер обмена и экспорт работают локально. Интернет нужен для загрузки зависимостей при сборке.
+A mountain ridge in Braille, a photograph in True Color, a GIF redrawn frame by frame. Rote ASCII Fraktion is a desktop studio for turning images into text art on Windows and Linux. Compare the original and the result as you adjust the character palette, spacing, and detail. Conversion, previews, project history, and exports stay on your machine.
 
-![Тёмная тема Rote ASCII Fraktion с текстовым артом горного пейзажа](docs/editor.png)
+[English](#get-the-app) · [Русский](#русский) · [Deutsch](#deutsch)
 
-## Установка
+![Rote ASCII Fraktion in dark mode with an alpine photograph rendered as text art](docs/editor.png)
 
-Скачайте [установщик Windows x64 из последнего релиза](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest). Установщик не имеет цифровой подписи. Для Linux предусмотрена сборка AppImage.
+## Get the app
 
-## Быстрый старт
+- **Windows x64** — Download the unsigned NSIS installer. The release also includes its SHA-256 checksum. [Latest release](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest)
+- **Linux x64** — Open a recent successful desktop build and download its `linux-x64` artifact. Extract the AppImage and mark it executable. [GitHub Actions builds](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/actions/workflows/build.yml)
 
-1. Откройте PNG, JPEG, WebP, BMP или GIF через **Open image**. Файлы также можно перетащить в окно. Кнопка с буфером обмена и обычная вставка принимают скопированные изображения.
-2. Выберите режим в **Parameters → Conversion** или примените пресет слева. **Compare** показывает оригинал слева от разделителя, а текстовый арт справа.
-3. При необходимости обрежьте или поверните исходник. Для GIF выберите кадр на шкале или включите воспроизведение.
-4. Нажмите **Copy** либо выберите формат в **Export**. Для нескольких файлов используйте кнопку **Batch conversion**. Пакет применяет текущие параметры к каждому исходнику и сохраняет файлы в выбранную папку. При совпадении имён добавляется номер.
+## Make your first piece
 
-Колесо мыши масштабирует предпросмотр. Перетаскивание перемещает холст, а двойной щелчок вписывает его в окно. Клавиши **Ctrl+O**, **Ctrl+S**, **Ctrl+C**, **Ctrl+Z** и **Ctrl+Shift+Z** открывают файл, меню экспорта, копируют результат, отменяют и повторяют изменения. Отмена охватывает настройки, применённый пресет, обрезку и поворот текущего проекта. Пресет сохраняет параметры преобразования.
+1. Open a PNG, JPEG, WebP, BMP, or GIF. You can also drop files into the window or paste a copied image.
+2. Choose a mode under **Parameters → Conversion**, or start with a preset. **Compare** puts the original to the left of a movable divider and the text art to the right.
+3. Crop or rotate the source if needed. For GIFs, use the timeline to inspect a frame or play the animation.
+4. Click **Copy** to take the text to another app, or choose an export format. **Batch conversion** applies the current conversion settings to a set of images and adds a number when an output filename already exists.
 
-Последние восемь проектов и исходники хранятся в локальном профиле в пределах общего лимита 180 МБ. Историю можно очистить в **Recent projects**. Параметры, тема и пользовательские пресеты сохраняются отдельно.
+Scroll to zoom, drag to pan, and double-click the canvas to fit the artwork. The canvas also has a fullscreen view. Use **Ctrl+O** to open an image, **Ctrl+S** to open the export menu, **Ctrl+C** to copy, and **Ctrl+Z** or **Ctrl+Shift+Z** to undo or redo settings, presets, crops, and rotations.
 
-## Режимы и форматы
+The app keeps up to eight recent projects and their source images in your local profile, with a combined limit of 180 MiB. Clear them from **Recent projects**. Your theme, settings, and custom presets are saved separately.
 
-| Режим | Палитра и подбор |
+## Conversion modes
+
+| Mode | Character selection |
 | --- | --- |
-| Classic ASCII | Печатные символы ASCII |
-| Extended ASCII | ASCII и расширенный набор знаков |
-| Unicode | Блочные, линейные и геометрические символы |
-| Braille | Восемь двоичных точек на ячейку |
-| ANSI | Расширенная палитра и цвет исходника по умолчанию |
-| Custom | Пользовательская палитра из графем и пробела |
-| Hybrid | Буквенные и геометрические символы с адаптивным подбором |
+| Classic ASCII | Printable ASCII characters |
+| Extended ASCII | ASCII plus a broader set of symbols |
+| Unicode | Blocks, lines, and geometric shapes |
+| Braille | Eight individually switched dots per character cell |
+| ANSI | An extended palette with source colors enabled by default |
+| Custom | Your own character palette, with space available for blank cells |
+| Hybrid | Adaptive selection from letters, symbols, and geometric shapes |
 
-| Экспорт | Результат |
+## Export formats
+
+| Format | Output |
 | --- | --- |
-| TXT и Markdown | UTF-8 и ограждённый моноширинный блок Markdown |
-| ANSI | 24-битные последовательности SGR для совместимого терминала |
-| PNG | Растр текущего кадра с метриками выбранного шрифта |
-| SVG и HTML | Масштабируемый текст с позициями глифов. HTML открывается автономно |
-| GIF | Все кадры с длительностями и количеством повторов из исходного GIF, либо один кадр для обычного изображения |
+| TXT | Plain UTF-8 text |
+| ANSI | 24-bit color sequences for compatible terminals |
+| PNG | A raster image of the current frame using the selected font and spacing |
+| SVG | Scalable text with explicitly positioned glyphs |
+| HTML | A self-contained page with the scalable artwork |
+| Markdown | A fenced monospace block |
+| GIF | An animation with the source frame delays and loop count, or a single frame for a still image |
 
-**Transparent backdrop** сохраняет прозрачный фон в PNG, SVG и GIF. На холсте для прозрачного результата используется выбранный цвет подложки. **Solid background** запекает цвет фона. GIF поддерживает один прозрачный индекс и до 256 цветов. Текстовые редакторы и терминалы используют собственные шрифты, поэтому физические пропорции для TXT, ANSI и Markdown зависят от окна просмотра.
+**Transparent backdrop** preserves transparency in PNG, SVG, and GIF. The canvas still shows the selected backdrop color behind the art. Choose **Solid background** to include that color in the exported artwork. GIF supports one transparent palette entry and up to 256 colors. TXT, ANSI, and Markdown use the viewing app’s font and line spacing.
 
-## Движок
+## How the conversion works
 
-- **Метрики и атлас.** Canvas измеряет ширину моноширинной ячейки и высоту строки. Каждый глиф растеризуется в 6 × 8 отсчётов. Размер сетки определяется пропорциями исходника, метриками и интервалами.
-- **Подбор.** Тон преобразуется с учётом альфа-канала, гаммы, локальной резкости и, если включено, растяжения контраста по гистограмме. Из таблицы кандидатов по плотности движок выбирает глиф с подходящими направленными градиентами. Экспериментальный **Shape Matching** дополнительно сравнивает пространственную маску глифа с ячейкой. В Braille используется отдельная бинаризация сетки из точек.
-- **Дизеринг.** Ordered использует матрицу Байера 4 × 4. Floyd–Steinberg переносит ошибку на соседние ячейки в змейкообразном порядке. В Braille оба алгоритма работают на уровне точек.
-- **Фоновые задачи.** Движок в `src/engine` декодирует, преобразует и растеризует изображения в Web Workers. Предпросмотр объединяет ожидающие изменения, а экспорт использует отдельный Worker. React-компоненты не зависят от реализации алгоритмов. Electron открывает локальные ресурсы и предоставляет узкий IPC для буфера обмена и сохранения файлов.
+- **Font metrics** — Canvas measures character advance and line height. The engine uses those measurements and your spacing settings to size the grid against the source image’s aspect ratio. It samples each glyph on a 6 × 8 grid.
+- **Detail and contrast** — The tone pass accounts for opacity, gamma, and sharpening. Optional auto contrast stretches the tonal range using the image histogram. Glyph selection compares visual density and directional gradients. Experimental **Shape Matching** also compares the rasterized shape of each candidate with the corresponding area of the image.
+- **Dithering** — Ordered dithering uses a 4 × 4 Bayer matrix. Floyd–Steinberg distributes quantization error in a serpentine pattern. In Braille mode, both algorithms work at the dot level.
+- **Background processing** — Web Workers handle decoding, conversion, and rendering. The preview worker processes the latest queued changes, and a separate worker handles exports. Electron gives the React interface access to local file dialogs and the clipboard.
 
-Входной файл ограничен 80 МБ. Для экстремальных пропорций сетка уменьшается до 120 000 ячеек и 800 строк. PNG ограничен 8192 пикселями по длинной стороне и 20 Мп, GIF — 960 пикселями по длинной стороне и 125 МБ. Текущие размеры сетки видны под холстом.
+Inputs are limited to 80 MiB. The conversion grid is capped at 120,000 cells and 800 rows. PNG exports are capped at 8,192 pixels on their longest side and 20 megapixels overall. GIF exports are capped at 960 pixels on their longest side and 125 MiB. The canvas footer shows the actual grid size.
 
-## Сборка и тесты
+## Build and test
 
-Нужен Node.js **22.12 или новее** и npm. Команды запускаются из корня проекта.
+Use **Node.js 22.12 or newer** and npm. Run these commands from the project root.
 
 ```sh
 npm ci
@@ -62,22 +69,30 @@ npm run build
 npm run test:desktop
 ```
 
-`npm start` открывает собранное приложение. Для настольного теста нужна графическая сессия, на Linux можно использовать `xvfb-run -a npm run test:desktop`. Тест использует отдельный профиль и сохраняет скриншоты и файлы в `test-output/`.
+`npm start` launches the production build. The desktop test needs a graphical session. On Linux, you can run it with `xvfb-run -a npm run test:desktop`. It uses a separate profile and writes screenshots and exports to `test-output/`.
 
-| Платформа | Команда | Артефакт |
+| Platform | Command | Output |
 | --- | --- | --- |
-| Windows x64 | `npm run dist:win` | Установщик NSIS в `release/` |
-| Linux x64 | `npm run dist:linux` | AppImage в `release/` |
+| Windows x64 | `npm run dist:win` | NSIS installer in `release/` |
+| Linux x64 | `npm run dist:linux` | AppImage in `release/` |
 
-GitHub Actions собирает оба варианта и сохраняет их как артефакты запуска. Локальный Windows-установщик без сертификата выпускается без цифровой подписи.
+GitHub Actions builds both packages and attaches them to the workflow run.
 
-## Материалы
+## Credits
 
-Встроенный пример **Alpine Study** создан для проекта с помощью ImageGen. Тексты лицензий шрифтов IBM Plex Mono и Inter и других распространяемых компонентов находятся в `notices/`.
+The bundled **Alpine Study** example was created for the project with ImageGen. The IBM Plex Mono and Inter font licenses and other third-party notices are in [`notices/`](notices/).
 
 <details>
-<summary>Промпт для Alpine Study</summary>
+<summary>ImageGen prompt for Alpine Study</summary>
 
 > Generate a landscape 4:3 grayscale editorial photograph for a desktop ASCII-art converter's built-in sample, no text. A dramatic craggy isolated alpine peak resembling a sharp pyramid, summit slightly left of center, photographed across a valley at dusk. The rock face and diagonal striations have strong light-and-shadow relief, frosty ridges and deep graphite shadow. Soft grain, documentary analog black-and-white photography, clean cloudy gray sky in upper half, cropped dark foothills on lower edges. Composition readable as ASCII with bright ridge highlights. Natural and striking, no border, no watermark.
 
 </details>
+
+## Русский
+
+**Rote ASCII Fraktion** превращает фотографии и анимированные GIF в текстовый арт. Можно выбрать ASCII, Unicode, Брайль или цветной ANSI, сравнить результат с оригиналом, сохранить свой пресет или обработать сразу несколько файлов. Всё работает локально на Windows и Linux. [Скачать для Windows](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest) · [Сборки Linux AppImage](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/actions/workflows/build.yml)
+
+## Deutsch
+
+**Rote ASCII Fraktion** verwandelt Fotos und animierte GIFs in Textkunst. Du kannst zwischen ASCII, Unicode, Braille und farbigem ANSI wählen, das Ergebnis direkt mit dem Original vergleichen, eigene Voreinstellungen speichern oder mehrere Dateien auf einmal umwandeln. Die Verarbeitung läuft lokal unter Windows und Linux. [Windows-Download](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest) · [Linux-AppImage-Builds](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/actions/workflows/build.yml)
