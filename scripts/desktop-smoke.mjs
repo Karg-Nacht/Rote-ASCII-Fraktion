@@ -57,17 +57,17 @@ function bmp() {
   return file('test-bitmap.bmp', 'image/bmp', data)
 }
 
-function sampleGif() {
+function sampleGif(frameCount = 2, name = 'animated.gif') {
   const encoder = gifenc.GIFEncoder()
   const width = 24
   const height = 16
   const palette = [[0, 0, 0], [255, 255, 255]]
-  for (let frame = 0; frame < 2; frame++) {
+  for (let frame = 0; frame < frameCount; frame++) {
     const pixels = Uint8Array.from({ length: width * height }, (_, i) => Number((i % width < width / 2) === (frame === 0)))
     encoder.writeFrame(pixels, width, height, { palette, repeat: 2, delay: frame === 0 ? 90 : 150 })
   }
   encoder.finish()
-  return file('animated.gif', 'image/gif', encoder.bytes())
+  return file(name, 'image/gif', encoder.bytes())
 }
 
 async function imageBytes(type) {
@@ -157,6 +157,8 @@ try {
   await page.getByRole('button', { name: 'Full Color', exact: false }).click()
   const txt = await exportFile('TXT', 'transparent.txt')
   assert.ok(txt.toString().trim().length > 0)
+  const stillJson = JSON.parse((await exportFile('JSON', 'transparent.json')).toString('utf8'))
+  assert.deepEqual(stillJson, txt.toString().split('\n').map(row => [...row]))
   const ansi = await exportFile('ANSI', 'transparent.ans')
   assert.match(ansi.toString(), /\x1b\[38;2;\d+;\d+;\d+m/)
   assert.match((await exportFile('SVG', 'transparent.svg')).toString(), /<svg.*<tspan/s)
@@ -220,12 +222,36 @@ try {
   assert.deepEqual(decoded.delays, [90_000, 150_000])
   assert.ok(decoded.first > 1000)
   assert.equal(decoded.second, 0)
+  await page.getByRole('slider', { name: 'GIF frame' }).fill('1')
+  const frames = JSON.parse((await exportFile('JSON', 'animated.json')).toString('utf8'))
+  assert.equal(frames.length, 2)
+  const rowCount = frames[0].length
+  const columnCount = frames[0][0].length
+  assert.ok(rowCount > 1 && columnCount > 1)
+  for (const frame of frames) {
+    assert.equal(frame.length, rowCount)
+    assert.ok(frame.every(row => row.length === columnCount && row.every(glyph => typeof glyph === 'string')))
+  }
+  const inkCount = (frame, start, end) => frame.flatMap(row => row.slice(start, end)).filter(glyph => glyph !== ' ').length
+  const third = Math.floor(columnCount / 3)
+  assert.ok(inkCount(frames[0], 0, third) > inkCount(frames[0], 2 * third, columnCount))
+  assert.ok(inkCount(frames[1], 0, third) < inkCount(frames[1], 2 * third, columnCount))
 
   await input().setInputFiles([file('batch-a.png', 'image/png', png), file('batch-a.webp', 'image/webp', webp)])
   await page.getByRole('button', { name: 'Choose folder & export' }).click()
   await assertText(page.getByRole('status'), 'Exported 2 images')
   await readFile(join(output, 'batch-a.png'))
   await readFile(join(output, 'batch-a (2).png'))
+  await page.getByRole('button', { name: 'Dismiss notification' }).click()
+
+  await input().setInputFiles([file('batch-json.png', 'image/png', png), sampleGif(1, 'batch-json.gif')])
+  await page.getByLabel('Export format').selectOption('JSON')
+  await page.getByRole('button', { name: 'Choose folder & export' }).click()
+  await assertText(page.getByRole('status'), 'Exported 2 images')
+  const batchStill = JSON.parse((await readFile(join(output, 'batch-json.json'))).toString('utf8'))
+  const batchGif = JSON.parse((await readFile(join(output, 'batch-json (2).json'))).toString('utf8'))
+  assert.deepEqual(batchStill, stillJson)
+  assert.deepEqual(batchGif, [frames[0]])
   await page.getByRole('button', { name: 'Save custom preset' }).click()
   await page.getByRole('textbox', { name: 'Preset name' }).fill('Desktop test preset')
   await page.getByRole('button', { name: 'Save preset', exact: true }).click()

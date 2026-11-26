@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { brailleMask, convert, dimensions, gradients, maxCells, samples, sampleX, sampleY, type Glyph } from './convert'
 import { defaults, palette, type Settings } from './settings'
-import { ansi, html, markdown, plain, svg } from './export'
+import { ansi, html, json, markdown, plain, svg } from './export'
 
 const metrics = { advance: 6, height: 12, baseline: 9 }
 const neutral: Settings = { ...defaults, mode: 'Custom', autoContrast: false, edge: 0, sharpness: 0, contrast: 0 }
@@ -100,6 +100,11 @@ describe('text formats', () => {
   it('serializes TXT and uses a safe Markdown fence', () => {
     expect(plain(grid)).toBe('<&\n``')
     expect(markdown(grid)).toBe('```text\n<&\n``\n```\n')
+  })
+
+  it('writes JSON rows with spaces and whole glyphs in their original cells', () => {
+    const custom = { ...grid, glyphs: [' ', '"', '👩‍💻', 'e\u0301'], cells: Uint16Array.of(0, 2, 1, 3) }
+    expect(JSON.parse(json(custom))).toEqual([[' ', '👩‍💻'], ['"', 'e\u0301']])
   })
 
   it('emits True Color runs and resets state at line boundaries', () => {

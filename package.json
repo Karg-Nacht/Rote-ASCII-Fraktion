@@ -1,6 +1,6 @@
 {
   "name": "rote-ascii-fraktion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A local image-to-text art studio",
   "author": "Rote ASCII Fraktion",
   "private": true,
@@ -12,7 +12,7 @@
     "start": "electron .",
     "test": "vitest run",
     "test:desktop": "node scripts/desktop-smoke.mjs",
-    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist:win": "npm run build && electron-builder --win nsis portable --x64 --arm64 --publish never",
     "dist:linux": "npm run build && electron-builder --linux AppImage --x64 --publish never"
   },
   "build": {
@@ -30,12 +30,17 @@
     ],
     "extraResources": [{ "from": "notices", "to": "notices" }],
     "win": {
-      "target": "nsis",
+      "target": ["nsis", "portable"],
       "icon": "build/icon.png"
     },
     "nsis": {
+      "artifactName": "Rote-ASCII-Fraktion-${version}-Setup.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "Rote-ASCII-Fraktion-${version}-Portable.${ext}",
+      "unpackDirName": true
     },
     "linux": {
       "category": "Graphics",

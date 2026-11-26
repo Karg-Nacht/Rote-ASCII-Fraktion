@@ -189,7 +189,7 @@ export function App() {
     operation.current = run
     setActivity(`Preparing ${format}`)
     try {
-      const { data } = await run.engine.run({ ...job, type: 'export', format }, (current, total) => setActivity(`Encoding GIF · ${current}/${total} frames`))
+      const { data } = await run.engine.run({ ...job, type: 'export', format }, (current, total) => setActivity(`Encoding ${format} · ${current}/${total} frames`))
       if (run.cancelled) return
       const name = await save(filename(source!.file, format), data, format)
       if (name) setNotice(`Exported ${name}`)

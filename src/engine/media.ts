@@ -13,6 +13,7 @@ const Decoder = (globalThis as typeof globalThis & {
 }).ImageDecoder
 
 export interface Source {
+  isGif: boolean
   count: number
   repeat: number
   frame(index: number): Promise<Frame>
@@ -47,6 +48,7 @@ export async function decode(file: Blob): Promise<Source> {
       if (!track?.frameCount) throw new Error('The GIF contains no frames.')
       let cached: { index: number; frame: Frame } | undefined
       return {
+        isGif: true,
         count: track.frameCount,
         repeat: Number.isFinite(track.repetitionCount) ? track.repetitionCount || -1 : 0,
         async frame(index) {
@@ -68,7 +70,7 @@ export async function decode(file: Blob): Promise<Source> {
   if (gif) throw new Error('Animated GIF decoding requires the Electron desktop app.')
   const bitmap = await createImageBitmap(file)
   return {
-    count: 1, repeat: 0,
+    isGif: false, count: 1, repeat: 0,
     async frame() { return { drawable: bitmap, width: bitmap.width, height: bitmap.height, delay: 100 } },
     close: () => bitmap.close(),
   }

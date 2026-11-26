@@ -1,6 +1,6 @@
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import { convert, dimensions, sampleX, sampleY, type Grid } from './convert'
-import { exportStill, render, type Format } from './export'
+import { exportStill, json, render, type Format } from './export'
 import { measure } from './font'
 import { decode, frameRegion, sampleFrame, type Source } from './media'
 import type { Settings, Transform } from './settings'
@@ -69,6 +69,26 @@ async function gif(job: Job, active: Source, id: number) {
   return encoder.bytes().buffer as ArrayBuffer
 }
 
+async function gifJson(job: Job, active: Source, id: number) {
+  const encoder = new TextEncoder()
+  const prefix = '[\n'
+  const suffix = '\n]\n'
+  const separator = ',\n'
+  const parts: BlobPart[] = [prefix]
+  let bytes = prefix.length + suffix.length
+  for (let frame = 0; frame < active.count; frame++) {
+    const { grid } = await prepare({ ...job, frame }, active)
+    const encoded = encoder.encode(json(grid))
+    bytes += encoded.byteLength + (frame > 0 ? separator.length : 0)
+    if (bytes > 128 * 1024 * 1024) throw new Error('The JSON exceeds 128 MiB. Try fewer columns.')
+    if (frame > 0) parts.push(separator)
+    parts.push(encoded)
+    scope.postMessage({ type: 'progress', id, current: frame + 1, total: active.count } satisfies Reply)
+  }
+  parts.push(suffix)
+  return new Blob(parts, { type: 'application/json' }).arrayBuffer()
+}
+
 scope.onmessage = async ({ data }: MessageEvent<Request & { id: number }>) => {
   const { id } = data
   try {
@@ -80,9 +100,10 @@ scope.onmessage = async ({ data }: MessageEvent<Request & { id: number }>) => {
       sourceId = data.source
     }
     if (data.type === 'export') {
-      const result = data.format === 'GIF'
-        ? await gif(data, source, id)
-        : await exportStill(data.format, (await prepare(data, source)).grid, data.settings)
+      let result: ArrayBuffer
+      if (data.format === 'GIF') result = await gif(data, source, id)
+      else if (data.format === 'JSON' && source.isGif) result = await gifJson(data, source, id)
+      else result = await exportStill(data.format, (await prepare(data, source)).grid, data.settings)
       scope.postMessage({ type: 'export', id, data: result } satisfies Reply, [result])
       return
     }

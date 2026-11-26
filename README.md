@@ -8,8 +8,10 @@ A mountain ridge in Braille, a photograph in True Color, a GIF redrawn frame by 
 
 ## Get the app
 
-- **Windows x64** — Download the unsigned NSIS installer. The release also includes its SHA-256 checksum. [Latest release](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest)
-- **Linux x64** — Open a recent successful desktop build and download its `linux-x64` artifact. Extract the AppImage and mark it executable. [GitHub Actions builds](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/actions/workflows/build.yml)
+- **Windows x64 and ARM64** — Choose **Setup** to install the app or **Portable** to run it from a writable folder without installation. Each EXE includes both architectures. Portable keeps its settings, presets, and recent projects in the adjacent `Rote ASCII Fraktion Data` folder. Move that folder with the EXE to keep your data. [Latest release](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest)
+- **Linux x64** — Download the AppImage and mark it executable. [Latest release](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest)
+
+The Windows executables are unsigned. The release includes SHA-256 checksums.
 
 ## Make your first piece
 
@@ -45,6 +47,9 @@ The app keeps up to eight recent projects and their source images in your local 
 | HTML | A self-contained page with the scalable artwork |
 | Markdown | A fenced monospace block |
 | GIF | An animation with the source frame delays and loop count, or a single frame for a still image |
+| JSON | A character matrix for a still image, or one matrix per GIF frame in playback order |
+
+JSON stores one glyph per cell, including spaces. A still image uses `[row][column]`. A GIF uses `[frame][row][column]`, even if it has only one frame. JSON carries the text art only, with no colors or frame timing. The file size limit is 128 MiB.
 
 **Transparent backdrop** preserves transparency in PNG, SVG, and GIF. The canvas still shows the selected backdrop color behind the art. Choose **Solid background** to include that color in the exported artwork. GIF supports one transparent palette entry and up to 256 colors. TXT, ANSI, and Markdown use the viewing app’s font and line spacing.
 
@@ -73,7 +78,7 @@ npm run test:desktop
 
 | Platform | Command | Output |
 | --- | --- | --- |
-| Windows x64 | `npm run dist:win` | NSIS installer in `release/` |
+| Windows x64 and ARM64 | `npm run dist:win` | Universal Setup and Portable EXEs in `release/` |
 | Linux x64 | `npm run dist:linux` | AppImage in `release/` |
 
 GitHub Actions builds both packages and attaches them to the workflow run.
@@ -91,8 +96,8 @@ The bundled **Alpine Study** example was created for the project with ImageGen. 
 
 ## Русский
 
-**Rote ASCII Fraktion** превращает фотографии и анимированные GIF в текстовый арт. Можно выбрать ASCII, Unicode, Брайль или цветной ANSI, сравнить результат с оригиналом, сохранить свой пресет или обработать сразу несколько файлов. Всё работает локально на Windows и Linux. [Скачать для Windows](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest) · [Сборки Linux AppImage](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/actions/workflows/build.yml)
+**Rote ASCII Fraktion** превращает фотографии и анимированные GIF в текстовый арт. Можно выбрать ASCII, Unicode, Брайль или цветной ANSI, сравнить результат с оригиналом, сохранить свой пресет или обработать сразу несколько файлов. Всё работает локально на Windows и Linux. [Скачать Windows Setup, Portable или Linux AppImage](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest)
 
 ## Deutsch
 
-**Rote ASCII Fraktion** verwandelt Fotos und animierte GIFs in Textkunst. Du kannst zwischen ASCII, Unicode, Braille und farbigem ANSI wählen, das Ergebnis direkt mit dem Original vergleichen, eigene Voreinstellungen speichern oder mehrere Dateien auf einmal umwandeln. Die Verarbeitung läuft lokal unter Windows und Linux. [Windows-Download](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest) · [Linux-AppImage-Builds](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/actions/workflows/build.yml)
+**Rote ASCII Fraktion** verwandelt Fotos und animierte GIFs in Textkunst. Du kannst zwischen ASCII, Unicode, Braille und farbigem ANSI wählen, das Ergebnis direkt mit dem Original vergleichen, eigene Voreinstellungen speichern oder mehrere Dateien auf einmal umwandeln. Die Verarbeitung läuft lokal unter Windows und Linux. [Windows Setup, Portable oder Linux-AppImage herunterladen](https://github.com/Karg-Nacht/Rote-ASCII-Fraktion/releases/latest)

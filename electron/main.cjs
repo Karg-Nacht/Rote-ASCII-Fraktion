@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Menu, ipcMain, clipboard, dialog, session, protocol, net } = require('electron')
-const { join, extname, basename, dirname, resolve, sep } = require('node:path')
+const { join, extname, basename, dirname, resolve, sep, isAbsolute } = require('node:path')
+const { mkdirSync } = require('node:fs')
 const { open, rename, unlink, writeFile } = require('node:fs/promises')
 const { randomUUID } = require('node:crypto')
 const { pathToFileURL } = require('node:url')
@@ -9,9 +10,27 @@ const dev = process.argv.includes('--dev') && !app.isPackaged
 const devURL = 'http://127.0.0.1:5173/'
 const assets = join(root, 'dist')
 const entry = 'raf://studio/index.html'
-const limits = { txt: 16, ans: 32, png: 96, svg: 96, html: 96, md: 16, gif: 128 }
+const limits = { txt: 16, ans: 32, png: 96, svg: 96, html: 96, md: 16, gif: 128, json: 128 }
 let window
 let batchDirectory
+
+const portableDirectory = process.platform === 'win32' && app.isPackaged && process.env.PORTABLE_EXECUTABLE_DIR
+if (portableDirectory && isAbsolute(portableDirectory)) {
+  const profile = join(portableDirectory, 'Rote ASCII Fraktion Data')
+  try {
+    mkdirSync(profile, { recursive: true })
+    app.setPath('userData', profile)
+    app.setPath('sessionData', profile)
+  } catch (error) {
+    dialog.showErrorBox('Portable profile unavailable', `Move the Portable executable to a writable folder and try again.\n\n${error.message}`)
+    app.exit(1)
+  }
+  if (!app.requestSingleInstanceLock()) app.exit(0)
+  app.on('second-instance', () => {
+    if (window?.isMinimized()) window.restore()
+    window?.focus()
+  })
+}
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'raf', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
 

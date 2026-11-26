@@ -16,7 +16,7 @@ jobs:
         include:
           - os: windows-latest
             target: win
-            artifact: windows-x64
+            artifact: windows-x64-arm64
             path: release/*.exe
           - os: ubuntu-latest
             target: linux
@@ -35,6 +35,8 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - run: npm run test:desktop
+        if: runner.os == 'Windows'
+      - run: node scripts/portable-smoke.mjs (Get-ChildItem release/*-Portable.exe).FullName
         if: runner.os == 'Windows'
       - run: xvfb-run -a npm run test:desktop
         if: runner.os == 'Linux'

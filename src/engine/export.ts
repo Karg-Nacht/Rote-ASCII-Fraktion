@@ -2,12 +2,12 @@ import { hex, rgb, type Grid } from './convert'
 import { fontData, fontFamily, fontSpec } from './font'
 import type { Settings } from './settings'
 
-export const formats = ['PNG', 'TXT', 'ANSI', 'SVG', 'HTML', 'Markdown', 'GIF'] as const
+export const formats = ['PNG', 'TXT', 'ANSI', 'SVG', 'HTML', 'Markdown', 'GIF', 'JSON'] as const
 export type Format = typeof formats[number]
-export const extensions: Record<Format, string> = { PNG: 'png', TXT: 'txt', ANSI: 'ans', SVG: 'svg', HTML: 'html', Markdown: 'md', GIF: 'gif' }
+export const extensions: Record<Format, string> = { PNG: 'png', TXT: 'txt', ANSI: 'ans', SVG: 'svg', HTML: 'html', Markdown: 'md', GIF: 'gif', JSON: 'json' }
 export const mime: Record<Format, string> = {
   PNG: 'image/png', TXT: 'text/plain', ANSI: 'text/plain', SVG: 'image/svg+xml',
-  HTML: 'text/html', Markdown: 'text/markdown', GIF: 'image/gif',
+  HTML: 'text/html', Markdown: 'text/markdown', GIF: 'image/gif', JSON: 'application/json',
 }
 
 export function plain(grid: Grid) {
@@ -18,6 +18,15 @@ export function plain(grid: Grid) {
     lines.push(line)
   }
   return lines.join('\n')
+}
+
+export function json(grid: Grid) {
+  const rows = Array.from({ length: grid.rows }, (_, row) => {
+    const start = row * grid.columns
+    const glyphs = Array.from({ length: grid.columns }, (_, column) => grid.glyphs[grid.cells[start + column]])
+    return JSON.stringify(glyphs)
+  })
+  return '[\n' + rows.join(',\n') + '\n]'
 }
 
 export function ansi(grid: Grid, settings: Settings) {
@@ -112,6 +121,6 @@ export function render(grid: Grid, settings: Settings, maxSide = 8192, maxPixels
 
 export async function exportStill(format: Exclude<Format, 'GIF'>, grid: Grid, settings: Settings) {
   if (format === 'PNG') return (await render(grid, settings).convertToBlob({ type: 'image/png' })).arrayBuffer()
-  const text = { TXT: plain, ANSI: ansi, Markdown: markdown, SVG: svg, HTML: html }[format](grid, settings)
+  const text = { TXT: plain, ANSI: ansi, Markdown: markdown, SVG: svg, HTML: html, JSON: json }[format](grid, settings)
   return new TextEncoder().encode(text).buffer
 }
